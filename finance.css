@@ -1,0 +1,131 @@
+[hidden] {
+  display: none !important;
+}
+.admin-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 24px;
+  align-items: start;
+}
+.admin-menu {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 14px;
+  position: sticky;
+  top: 100px;
+}
+.admin-menu .kicker {
+  font-size: 10px;
+  padding: 8px;
+}
+.module {
+  padding: 13px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--cream);
+}
+.module.active {
+  background: #332511;
+  border-color: var(--gold);
+}
+.admin-content {
+  min-width: 0;
+}
+.finance-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.finance-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.finance-filters label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+}
+#financeStats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#financeStats .stat strong {
+  font-size: clamp(16px, 2.3vw, 25px);
+  overflow-wrap: anywhere;
+}
+.money-in {
+  color: var(--green) !important;
+}
+.money-out {
+  color: var(--red) !important;
+}
+#financeRows td:nth-child(2) {
+  white-space: normal;
+  min-width: 175px;
+}
+#financeRows td:nth-child(4) {
+  font-variant-numeric: tabular-nums;
+}
+.small {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.finance-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+#financeForm .wide {
+  grid-column: 1/-1;
+}
+#financeForm select {
+  width: 100%;
+}
+#financeDialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .admin-menu {
+    display: flex;
+    flex-wrap: wrap;
+    position: static;
+  }
+  .admin-menu .kicker {
+    width: 100%;
+    padding: 0;
+  }
+  .module {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    padding: 9px;
+  }
+  .finance-head {
+    flex-wrap: wrap;
+  }
+  .finance-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .finance-filters label:first-child {
+    grid-column: 1/-1;
+  }
+  #financeStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finance-head h2 {
+    font-size: 28px;
+  }
+}

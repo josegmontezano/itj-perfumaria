@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /itj/
+Disallow: /api/
+Disallow: /instalar.php
+Disallow: /admin.html

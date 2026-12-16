@@ -1,0 +1,17 @@
+DirectoryIndex index.html
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(?:itj|tests|\.git)(?:/|$) - [F,L,NC]
+  RewriteRule ^api/(stock|login|admin|health|finance|analytics|visit)/?$ api/$1.php [L]
+</IfModule>
+<FilesMatch "(?i)(^\.|^README|^LICENSE|\.(?:sql|zip|gz|log|dump|bak|mmdb|ini|md|lock|tmp|sh)$)">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'"
+</IfModule>
