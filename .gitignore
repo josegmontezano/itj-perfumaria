@@ -1,0 +1,23 @@
+# Dados locais da instalação na hospedagem
+/itj/chave.php
+/itj/config.php
+/itj/*.lock
+/itj/*.tmp*
+/itj/*.mmdb
+/itj/*.mmdb.*
+/itj/*.log
+/itj/.instalacao*
+.env
+.env.*
+*.dump
+*.bak
+*.zip
+*.log
+*.sql.gz
+*.sql
+!itj/instalacao.sql
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
