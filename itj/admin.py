@@ -67,11 +67,12 @@ def restricted(view):
     return wrapper
 
 
+HASH_FORMAT = re.compile(r"(?:scrypt[:$])?([a-fA-F0-9]{32,64})[:$]([a-fA-F0-9]{128})")
+
+
 def valid_password(password, stored):
     # Formato scrypt já usado pela ITJ (salt em hexadecimal, chave de 64 bytes).
-    parts = re.fullmatch(
-        r"(?:scrypt[:$])?([a-fA-F0-9]{32,64})[:$]([a-fA-F0-9]{128})", stored
-    )
+    parts = HASH_FORMAT.fullmatch(stored)
     if not parts or len(parts[1]) % 2:
         return False
     salt, expected = map(bytes.fromhex, parts.groups())
@@ -87,6 +88,11 @@ def previous_url():
 
 @admin.get("/admin")
 def panel():
+    if os.getenv("VERCEL_ENV") == "production" and (
+        not os.getenv("ITJ_ADMIN_EMAIL", "").strip()
+        or not HASH_FORMAT.fullmatch(os.getenv("ITJ_ADMIN_PASSWORD_HASH", "").strip())
+    ):
+        abort(503, "O acesso administrativo precisa de configuração.")
     if authorized():
         return redirect("/admin/estoque", 303)
     return render_template(

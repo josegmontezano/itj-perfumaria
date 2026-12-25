@@ -150,7 +150,18 @@ def home():
         )
     )
     # Filtrar por marca, preço ou texto não cria uma nova visita.
-    if not args and request.method == "GET":
+    if (
+        not {
+            "q",
+            "marca",
+            "estoque",
+            "familia",
+            "ordem",
+            "promo",
+            "privacidade",
+        }.intersection(args)
+        and request.method == "GET"
+    ):
         register_visit(response)
     return response
 

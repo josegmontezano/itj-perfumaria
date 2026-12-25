@@ -7,3 +7,4 @@ __pycache__
 db/
 tests/
 README.md
+gerar_senha.py

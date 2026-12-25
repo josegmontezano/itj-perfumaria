@@ -170,6 +170,7 @@
                 <div><div class="brand">{{ p.brand }}</div><h2>{{ p.name }}</h2>
                   <p>{{ p.family }}</p><span class="stock {{ p.availability }}">● {{ p.label }}</span>
                   <p class="price">{{ p.price_cents|brl }}</p>
+                  {% if p.discount %}<p>{{ p.cash_price|brl }} à vista {{ "no dinheiro" if p.discount_scope=="cash" else "no Pix ou dinheiro" }}.</p>{% endif %}
                   {% if p.description %}<p>{{ p.description }}</p>{% endif %}
                   <div class="notes"><strong>Notas olfativas</strong>
                     {% for note in p.notes.split(';') %}<br>{{ note.strip() or 'A confirmar' }}{% endfor %}

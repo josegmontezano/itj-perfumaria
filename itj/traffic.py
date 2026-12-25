@@ -2,6 +2,7 @@
 
 import csv
 import io
+import os
 import re
 import uuid
 from datetime import timedelta
@@ -63,6 +64,8 @@ def geo(header, limit):
 
 
 def register_visit(response):
+    if os.getenv("VERCEL_ENV") == "preview":
+        return
     agent = request.user_agent.string
     if (
         privacy() != "sim"
