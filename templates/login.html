@@ -1,0 +1,11 @@
+{% extends "painel.html" %}
+{% block login %}
+<form id="login" method="post" class="adminpanel access" action="/admin/entrar">
+  <div class="kicker">Área restrita</div>
+  <h1>Entrar no painel</h1>
+  {% if notice %}<p class="notice" role="alert">{{ notice }}</p>{% endif %}
+  <label>E-mail<input id="email" type="email" name="email" required maxlength="254" autocomplete="username"></label>
+  <label>Senha<input id="token" type="password" name="password" required maxlength="256" autocomplete="current-password"></label>
+  <button class="btn">Entrar</button>
+</form>
+{% endblock %}

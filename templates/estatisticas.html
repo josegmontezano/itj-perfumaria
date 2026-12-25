@@ -1,0 +1,47 @@
+{% extends "painel.html" %}
+{% macro bars(series) %}
+  {% set maximum = series|map(attribute='views')|max if series else 0 %}
+  <div class="traffic-chart">
+    {% for r in series %}
+      <div class="traffic-bar-row"><span>{{ r.label }}</span><progress value="{{ r.views }}" max="{{ maximum or 1 }}" aria-label="Acessos em {{ r.label }}"></progress><b>{{ r.views }}</b></div>
+    {% else %}<p class="muted">Sem acessos registrados no período.</p>{% endfor %}
+  </div>
+{% endmacro %}
+{% block content %}
+<div class="kicker">Visitas à loja</div><h1>Estatísticas de acesso</h1>
+<div class="stats" id="trafficQuick">
+  {% for name,r in quick %}<div class="stat"><span class="muted">{{ name }}</span><strong>{{ r.visitors }}</strong><small>{{ r.views }} {{ 'acesso' if r.views==1 else 'acessos' }}</small></div>{% endfor %}
+</div>
+<form class="traffic-filters" method="get">
+  <label>Período<select id="trafficPeriod" name="periodo">{% for key,v in periods.items() %}<option value="{{ key }}" {% if key==period %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Data de referência<input id="trafficDate" type="date" name="data" value="{{ day }}" required></label>
+  <button class="btn">Consultar</button>
+  <button class="secondary" formaction="/admin/estatisticas.csv" id="trafficExport">Exportar CSV</button>
+</form>
+<h2 id="trafficRange">{{ start.strftime('%d/%m/%Y') }} a {{ last.strftime('%d/%m/%Y') }}</h2>
+<div class="stats" id="trafficTotals">
+{% for label,v in [('Visitantes únicos estimados',total.visitors),('Sessões',total.sessions),('Acessos à página',total.views)] %}
+  <div class="stat"><span class="muted">{{ label }}</span><strong>{{ v }}</strong></div>
+{% endfor %}
+</div>
+<p class="muted">O resumo superior usa a data de hoje. Os gráficos e as tabelas mostram o intervalo selecionado, no horário de Brasília.</p>
+<div class="traffic-panels">
+  <section class="adminpanel"><h3>Evolução dos acessos</h3>{{ bars(groups.trend) }}</section>
+  <section class="adminpanel"><h3>Horários de maior acesso</h3>
+    <p id="trafficPeak">{% if peak %}{{ peak_times }} · {{ peak }} {{ 'acesso' if peak==1 else 'acessos' }} por horário{% else %}Ainda sem acessos{% endif %}</p>
+    {{ bars(groups.hours) }}
+  </section>
+  <section class="adminpanel"><h3>Dias da semana</h3>{{ bars(groups.week) }}</section>
+  <section class="adminpanel"><h3>Dispositivos</h3>{{ bars(groups.device) }}</section>
+</div>
+<h2>Origem geográfica</h2>
+<p class="muted">Localização aproximada pela rede de acesso. A precisão varia conforme a operadora, a região e o uso de VPN.</p>
+<div class="traffic-panels">
+  {% for k,title in geo.items() %}<section class="adminpanel"><h3>{{ title }}</h3>
+    {% if groups[k] %}<div class="history"><table><thead><tr><th>Local</th><th>Visitantes</th><th>Acessos</th></tr></thead><tbody>
+      {% for r in groups[k] %}<tr><td>{{ r.label }}</td><td>{{ r.visitors }}</td><td>{{ r.views }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="muted">Sem dados para o período.</p>{% endif %}
+  </section>{% endfor %}
+</div>
+<p class="muted">Contamos apenas acessos autorizados à vitrine. Cada navegador com um identificador distinto conta como um visitante. Uma nova sessão começa após 30 minutos sem acesso. Uma pessoa pode usar mais de um navegador. A primeira quinzena cobre os dias 1 a 15 e a segunda, do dia 16 até o fim do mês.</p>
+{% endblock %}

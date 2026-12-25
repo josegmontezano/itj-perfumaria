@@ -1,0 +1,51 @@
+{% extends "painel.html" %}
+{% macro options(items,current) %}{% for k,v in items.items() %}<option value="{{ k }}" {% if k==current %}selected{% endif %}>{{ v }}</option>{% endfor %}{% endmacro %}
+{% block content %}
+<div class="kicker">Gestão da loja</div><h1>Financeiro</h1>
+{% if 'salvo' in request.args %}<p class="notice">Lançamento salvo.</p>{% endif %}
+<form method="get" class="finance-filters">
+  <label>Mês de referência<input type="month" name="mes" value="{{ month }}" required></label>
+  <label>Tipo<select name="tipo"><option value="">Todos</option>{{ options(directions,direction) }}</select></label>
+  <label>Situação<select name="situacao"><option value="">Todas</option>{{ options(statuses,status) }}</select></label>
+  <button class="btn">Filtrar lançamentos</button>
+</form>
+<div class="stats" id="financeStats">
+  {% for k,v in stats %}<div class="stat"><span class="muted">{{ k }}</span><strong class="{{ 'money-out' if v<0 or loop.index in [2,5] else 'money-in' }}">{{ v|brl }}</strong></div>{% endfor %}
+  <div class="stat"><span class="muted">Lançamentos do mês</span><strong>{{ count }}</strong></div>
+</div>
+{% set e=selected %}
+<details class="adminpanel add-entry" id="lancamento" {% if e %}open{% endif %}>
+  <summary>{{ 'Editar lançamento' if e else '+ Novo lançamento' }}</summary>
+  <form id="financeForm" class="editgrid" method="post" action="/admin/financeiro">
+    {% if e %}<input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="version" value="{{ e.version }}">{% endif %}
+    <label class="wide">Descrição<input name="description" required maxlength="180" value="{{ e.description }}"></label>
+    <label>Tipo<select name="direction">{{ options(directions,e.direction) }}</select></label>
+    <label>Valor (R$)<input name="amount" required type="number" step="0.01" min="0.01" max="1000000" value="{{ '%.2f'|format(e.amount_cents/100) if e else '' }}"></label>
+    <label>Data<input type="date" name="entry_date" required value="{{ e.entry_date if e else default_date }}"></label>
+    <label>Categoria<input name="category" required maxlength="100" list="categories" value="{{ e.category }}"><datalist id="categories">
+      {% for k in ['Vendas de perfumes','Compras de mercadorias','Frete','Embalagens','Marketing','Taxas de cartão','Outros'] %}<option>{{ k }}</option>{% endfor %}
+    </datalist></label>
+    <label>Situação<select name="status">{{ options(statuses,e.status) }}</select></label>
+    <label>Forma de pagamento<select name="payment_method">{{ options(payments,e.payment_method) }}</select></label>
+    <label class="wide">Observações<textarea name="notes" maxlength="2000">{{ e.notes }}</textarea></label>
+    <div class="wide actions"><button class="btn">Salvar lançamento</button><a class="secondary" href="/admin/financeiro?mes={{ month }}">Cancelar</a></div>
+  </form>
+</details>
+<section class="adminpanel"><h2>Lançamentos do mês</h2>
+  <div class="history"><table>
+    <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Situação</th><th>Pagamento</th><th>Ação</th></tr></thead>
+    <tbody id="financeRows">{% for r in entries %}<tr>
+      <td>{{ r.entry_date.strftime('%d/%m/%Y') }}</td><td>{{ r.description }}<div class="finance-note">{{ r.category }}</div></td>
+      <td>{{ directions[r.direction] }}</td><td>{{ r.amount_cents|brl }}</td><td>{{ statuses[r.status] }}</td><td>{{ payments[r.payment_method] }}</td>
+      <td><a class="secondary small" href="/admin/financeiro?mes={{ month }}&amp;editar={{ r.id }}#lancamento">Editar</a></td>
+    </tr>{% else %}<tr><td colspan="7">Nenhum lançamento para este filtro.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="adminpanel"><h2>Histórico financeiro</h2>
+  {% if history %}<div class="history"><table>
+    <thead><tr><th>Data</th><th>Descrição</th><th>Ação</th><th>Anterior</th><th>Novo</th><th>Situação</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td>{{ h.changed_at|localtime }}</td><td>{{ h.after_data.description }}</td><td>{{ 'Inclusão' if h.action=='insert' else 'Alteração' }}</td>
+    <td>{{ h.before_data.amount_cents|brl if h.before_data else '—' }}</td><td>{{ h.after_data.amount_cents|brl }}</td><td>{{ statuses[h.after_data.status] }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="muted">Nenhuma movimentação registrada.</p>{% endif %}
+</section>
+{% endblock %}

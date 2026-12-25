@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/images/itj-logo.jpg">
+    <title>Administração | ITJ Perfumaria</title>
+    <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/finance.css">
+    <link rel="stylesheet" href="/traffic.css"><link rel="stylesheet" href="/pagina.css?v=20261224">
+  </head>
+  <body class="management">
+    <header class="header"><div class="wrap nav">
+      <a class="logo" href="/admin"><img src="/images/itj-logo.jpg" alt="ITJ"><strong>Administração ITJ</strong></a>
+      <a href="/" class="secondary">Ver loja</a>
+    </div></header>
+    <main class="wrap section">
+      {% if page %}
+      <div class="admin-layout">
+        <nav class="admin-menu" aria-label="Módulos administrativos">
+          <div class="kicker">Gestão da loja</div>
+          {% for k,v in [('estoque','Estoque e catálogo'),('financeiro','Financeiro'),('estatisticas','Estatísticas de acesso')] %}
+          <a href="/admin/{{ k }}" class="module {% if page==k %}active{% endif %}" {% if page==k %}aria-current="page"{% endif %}>{{ v }}</a>
+          {% endfor %}
+          <form action="/admin/sair" method="post"><button id="logout" class="module" name="sair" value="sim">Sair</button></form>
+        </nav>
+        <section class="admin-content">{% block content %}{% endblock %}</section>
+      </div>
+      {% else %}{% block login %}{% endblock %}{% endif %}
+    </main>
+  </body>
+</html>

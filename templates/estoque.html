@@ -1,0 +1,38 @@
+{% extends "painel.html" %}
+{% macro qty(n) %}{{ n if n is not none else 'A confirmar' }}{% endmacro %}
+{% block content %}
+<div class="kicker">Catálogo</div><h1>Estoque e catálogo</h1>
+<div class="stats" id="stats">{% for k,v in stats %}<div class="stat"><span class="muted">{{ k }}</span><strong>{{ v }}</strong></div>{% endfor %}</div>
+<form action="/admin/estoque" method="get" class="search-stock">
+  <input type="search" name="q" id="search" placeholder="Buscar nome ou marca" aria-label="Buscar no estoque" value="{{ q }}" maxlength="140">
+  <button class="btn">Buscar</button>{% if q %}<a class="secondary" href="/admin/estoque">Limpar</a>{% endif %}
+</form>
+<p class="muted">Deixe a quantidade em branco para confirmar pelo WhatsApp. Use zero para marcar como esgotado.</p>
+<div id="editors">
+  {% for p in rows %}
+  <details class="editor" id="produto-{{ p.id }}" {% if saved==p.id|string %}open{% endif %}>
+    <summary>{{ p.brand }} {{ p.name }} · {{ qty(p.stock) }}{% if not p.active %} · Oculto{% endif %}</summary>
+    {% if saved==p.id|string %}<p class="notice" role="status">Produto atualizado.</p>{% endif %}
+    <form method="post" action="/admin/estoque" class="editgrid">
+      <input type="hidden" name="id" value="{{ p.id }}"><input type="hidden" name="version" value="{{ p.version }}">
+      <label>Nome<input required maxlength="140" name="name" value="{{ p.name }}"></label>
+      <label>Marca<input maxlength="100" name="brand" value="{{ p.brand }}"></label>
+      <label>Preço (R$)<input type="number" name="price" required step="0.01" min="0.01" max="100000" value="{{ '%.2f'|format(p.price_cents/100) }}"></label>
+      <label>Quantidade<input type="number" name="stock" min="0" max="100000" value="{{ p.stock if p.stock is not none else '' }}" placeholder="A confirmar"></label>
+      <label>Desconto à vista (%)<input type="number" name="discount" required min="0" max="100" value="{{ p.discount }}"></label>
+      <label>Desconto válido para<select name="discount_scope"><option value="cash_pix">Pix e dinheiro</option><option value="cash" {% if p.discount_scope=='cash' %}selected{% endif %}>Somente dinheiro</option></select></label>
+      <label class="wide">Família olfativa<input name="family" maxlength="100" required value="{{ p.family }}"></label>
+      <label class="wide">Descrição<textarea name="description" maxlength="1000">{{ p.description }}</textarea></label>
+      <label class="wide">Notas olfativas<textarea name="notes" maxlength="2000">{{ p.notes }}</textarea></label>
+      <label class="check wide"><input name="active" type="checkbox" value="1" {% if p.active %}checked{% endif %}> Exibir na loja</label>
+      <button class="btn wide">Salvar produto</button>
+    </form>
+  </details>
+  {% else %}<p>Nenhum produto encontrado.</p>{% endfor %}
+</div>
+<section class="adminpanel"><h2>Histórico de estoque</h2>
+  {% if history %}<div class="history"><table><thead><tr><th>Data</th><th>Produto</th><th>Antes</th><th>Depois</th></tr></thead><tbody>
+  {% for r in history %}<tr><td>{{ r.changed_at|localtime }}</td><td>{{ r.name }}</td><td>{{ qty(r.previous_stock) }}</td><td>{{ qty(r.new_stock) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="muted">Nenhuma alteração registrada.</p>{% endif %}
+</section>
+{% endblock %}

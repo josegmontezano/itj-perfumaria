@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c0b0a" />
+    <meta
+      name="description"
+      content="ITJ Perfumaria Árabe: escolha sua fragrância e consulte a disponibilidade pelo WhatsApp."
+    />
+    <title>ITJ Perfumaria | Sua essência, sua assinatura</title>
+    <link rel="icon" href="/images/itj-logo.jpg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/royal.css?v=itj-20261224" />
+    <link rel="stylesheet" href="/mirror.css?v=itj-20261224" />
+    <link rel="stylesheet" href="/stable.css?v=itj-20261224" />
+    <link rel="stylesheet" href="/traffic.css?v=itj-20261224" />
+    <link rel="stylesheet" href="/pagina.css?v=20261224">
+  </head>
+  <body class="store">
+    <header class="header">
+      <div class="wrap nav">
+        <a class="logo" href="/#inicio"
+          ><img src="/images/itj-logo.jpg" alt="Logotipo oficial ITJ" /><strong
+            >ITJ<small>Perfumaria Árabe</small></strong
+          ></a
+        >
+        <nav class="navlinks" aria-label="Menu principal">
+          <a href="/#inicio" data-menu="home" {% if not promo and not mode and not filters %}class="selected"{% endif %}
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z" /></svg
+            ><span>Início</span></a
+          ><a href="/#catalogo" data-menu="all"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" /></svg
+            ><span>Produtos</span></a
+          ><a href="/?promo=1#catalogo" data-menu="promo" {% if promo %}class="selected"{% endif %}
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12 12 3h8l1 8-9 10z" />
+              <circle cx="16" cy="7" r="1.5" /></svg
+            ><span>Promoções</span></a
+          ><a href="/?ordem=new#catalogo" data-menu="new" {% if mode=='new' %}class="selected"{% endif %}
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 9 7 3h10l4 6-9 12zM3 9h18M7 3l5 18 5-18" /></svg
+            ><span>Lançamentos</span></a
+          ><a href="/#sobre" data-menu="about"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v6M12 7h.01" /></svg
+            ><span>Sobre Nós</span></a
+          ><a href="https://wa.me/5521994310844" data-menu="contact" target="_blank" rel="noopener"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 13v-2a9 9 0 0 1 18 0v4M3 12h4v7H5a2 2 0 0 1-2-2zM21 12h-4v7h2a2 2 0 0 0 2-2zM17 19q0 3-5 3"
+              /></svg
+            ><span>Contato</span></a
+          >
+        </nav>
+        <div class="header-actions">
+          <form action="/#catalogo" method="get" role="search" class="header-search">
+            <button type="submit" aria-label="Pesquisar"><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="6" />
+              <path d="m15 15 6 6" /></svg></button><input
+              id="topSearch" name="q" value="{{ q }}" maxlength="140"
+              type="search"
+              placeholder="Buscar perfumes..."
+              aria-label="Buscar perfumes" /></form
+          ><a href="/sacola" class="bag" id="openCart" aria-label="Abrir sacola">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 7h14l2 14H3zM9 9V6a3 3 0 0 1 6 0v3" /></svg
+            ><span id="cartCount">{{ count }}</span><b class="bag-label">Sacola</b></a
+          ><a class="header-wa" href="https://wa.me/5521994310844" target="_blank" rel="noopener"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.8 11.5a8.8 8.8 0 0 1-12.7 8L3 21l1.5-5A8.8 8.8 0 1 1 20.8 11.5Z" />
+              <path d="M8 7c-2 3 3 9 6 9l2-2-3-2-1 1-2-2 1-1-2-3z" /></svg
+            ><span>Fale no<br />WhatsApp</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <main>{% block body %}{% endblock %}</main>
+    <footer class="footer">
+      <div class="wrap">
+        © 2026 ITJ Perfumaria · <a href="/admin">Área administrativa</a> ·
+        <a href="/?privacidade=1#privacidade" class="traffic-link">Privacidade e estatísticas</a>
+        <p>
+          Postagem em até 48h após confirmação do pedido, para produtos disponíveis. Para itens sob encomenda, combine o prazo com a loja. Estoque, pagamento e entrega sujeitos à confirmação pelo WhatsApp.
+        </p>
+      </div>
+    </footer>
+    {% if count and request.path == '/' %}<a class="floating-cart" href="/sacola">Ver sacola <span>{{ count }}</span></a>{% endif %}
+    <a class="wa" href="{{ wa }}" target="_blank" rel="noopener">WhatsApp</a>
+  </body>
+</html>

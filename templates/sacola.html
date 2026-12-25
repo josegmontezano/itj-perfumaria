@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block body %}
+<section id="sacola" class="wrap section purchase">
+  <div class="kicker">ITJ Perfumaria</div><h1>Sua sacola</h1>
+  {% if notice %}<p class="notice" role="alert">{{ notice }}</p>{% endif %}
+  {% for line in lines %}
+  <div class="cartrow">
+    <div class="cart-thumb">{% if line.p %}<img class="local-cutout" src="{{ line.p.image_path }}" alt="{{ line.p.name }}">{% endif %}</div>
+    <div class="cart-copy">
+      <strong>{{ line.p.title if line.p else 'Produto indisponível' }}</strong>
+      {% if line.p %}<p>{{ line.p.price_cents|brl }} por unidade · {{ line.p.label }}</p>{% endif %}
+      {% if not line.ok %}<p role="alert">Ajuste a quantidade ou remova o item.</p>{% endif %}
+      <form class="qty" method="post" action="/sacola">
+        <input type="hidden" name="id" value="{{ line.id }}"><input type="hidden" name="pagamento" value="{{ payment }}">
+        <button name="acao" value="menos" aria-label="Diminuir quantidade">−</button>
+        <span>{{ line.qty }}</span>
+        <button name="acao" value="mais" aria-label="Aumentar quantidade" {% if not line.ok or line.qty>=99 or (line.p.stock is not none and line.qty>=line.p.stock) %}disabled{% endif %}>+</button>
+        <button class="remove-item" name="acao" value="remover">Remover</button>
+      </form>
+    </div>
+    <strong class="line-total">{{ line.value|brl }}</strong>
+  </div>
+  {% else %}<p>Sua sacola está vazia.</p>{% endfor %}
+  <form class="cart-utilities" method="post" action="/sacola">
+    <a class="secondary" href="/#catalogo">Continuar comprando</a>
+    {% if lines %}<button class="secondary" name="acao" value="limpar">Esvaziar sacola</button>{% endif %}
+  </form>
+  {% if lines %}
+  <h2>Forma de pagamento</h2>
+  <nav class="actions payments" aria-label="Forma de pagamento">
+    {% for k,v in methods.items() %}<a href="/sacola?pagamento={{ k }}" {% if k==payment %}class="btn" aria-current="page"{% else %}class="secondary"{% endif %}>{{ v }}</a>{% endfor %}
+  </nav>
+  <div class="total"><span>Subtotal</span><strong id="subtotal">{{ subtotal|brl }}</strong></div>
+  <div class="total"><span>Desconto à vista</span><strong id="discount">{{ discount|brl }}</strong></div>
+  <div class="total"><span>Total estimado</span><strong id="total">{{ total|brl }}</strong></div>
+  <p class="muted">Confirme disponibilidade, entrega e pagamento com a loja. A postagem ocorre em até 48h após a confirmação para os produtos disponíveis. Combine o prazo das encomendas pelo WhatsApp. A sacola não reserva estoque nem gera cobrança.</p>
+  <form method="post" action="/pedido">
+    <input type="hidden" name="pagamento" value="{{ payment }}"><input type="hidden" name="revisao" value="{{ revision }}">
+    <button class="btn" id="checkout" {% if not valid %}disabled{% endif %}>Enviar pedido pelo WhatsApp</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
