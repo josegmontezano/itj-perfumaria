@@ -1,17 +1,25 @@
 {% extends "base.html" %}
 {% block body %}
-      <section class="hero" id="inicio">
-        <div class="hero-arch" aria-hidden="true"></div>
-        <div class="wrap hero-copy">
-          <div class="kicker">Bem-vindo à</div>
-          <h1>ITJ Perfumaria Árabe</h1>
-          <div class="ornament" aria-hidden="true">◆</div>
-          <p>Descubra perfumes árabes e nacionais,<br> das notas florais às madeiras<br> mais intensas.</p>
-          <div class="actions">
-            <a class="btn hero-btn" href="/produtos">Conheça nosso catálogo <span>›</span></a>
-          </div>
+      <section class="wrap welcome-banner" id="inicio" aria-labelledby="welcome-title">
+        <picture class="welcome-media">
+          <source media="(max-width:680px)" srcset="/images/ambiente-itj-mobile.webp">
+          <img class="welcome-art" src="/images/ambiente-itj.webp" alt="" width="2172" height="724" fetchpriority="high" decoding="async">
+        </picture>
+        <div class="welcome-copy">
+          <span class="eyeline">Bem-vindo à</span>
+          <h1 id="welcome-title">ITJ Perfumaria Árabe</h1>
+          <div class="welcome-rule" aria-hidden="true"><span></span></div>
+          <p>Descubra perfumes árabes e nacionais, das notas florais às madeiras mais intensas.</p>
+          <a class="welcome-cta" href="/produtos">Conheça nosso catálogo {{ icon("arrow") }}</a>
         </div>
       </section>
+      <div class="wrap benefits">
+        <div>{{ icon('check') }}<span><strong>Seleção de perfumes</strong><small>Árabes e nacionais</small></span></div>
+        <div>{{ icon('truck') }}<span><strong>Postagem em até 48h</strong><small>Após confirmação do pedido</small></span></div>
+        <div>{{ icon('all') }}<span><strong>Disponibilidade</strong><small>Consulte o estoque</small></span></div>
+        <div>{{ icon('pay') }}<span><strong>Formas de pagamento</strong><small>Cartão, Pix e dinheiro</small></span></div>
+        <div>{{ icon('whatsapp') }}<span><strong>Atendimento</strong><small><a href="/contato">Fale com a ITJ</a></small></span></div>
+      </div>
       <section class="wrap featured-links" aria-label="Coleções">
         {% for path, perfumes in previews.items() if perfumes %}
         <a class="featured-link" href="{{ path }}">
@@ -26,11 +34,4 @@
         </a>
         {% endfor %}
       </section>
-      <div class="wrap benefits">
-        <div>{{ icon('check') }}<span><strong>Seleção de perfumes</strong><small>Árabes e nacionais</small></span></div>
-        <div>{{ icon('truck') }}<span><strong>Postagem em até 48h</strong><small>Após confirmação do pedido</small></span></div>
-        <div>{{ icon('all') }}<span><strong>Disponibilidade</strong><small>Consulte o estoque</small></span></div>
-        <div>{{ icon('pay') }}<span><strong>Formas de pagamento</strong><small>Cartão, Pix e dinheiro</small></span></div>
-        <div>{{ icon('whatsapp') }}<span><strong>Atendimento</strong><small><a href="/contato">Fale com a ITJ</a></small></span></div>
-      </div>
 {% endblock %}

@@ -100,7 +100,7 @@ def test_pages_and_links(client):
         assert response.status_code == 200
         html = response.text
         titles.add(re.search("<title>(.*?)</title>", html)[1])
-        assert html.count("<h1>") == 1
+        assert len(re.findall(r"<h1(?:>| )", html)) == 1
         nav = html.split('<nav class="store-tabs"', 1)[1].split("</nav>", 1)[0]
         assert re.findall('href="([^"]*)"', nav) == paths
         assert nav.count('aria-current="page"') == 1
@@ -109,7 +109,7 @@ def test_pages_and_links(client):
         )
         assert '<form action="/produtos"' in html
         assert ('id="products"' in html) == (path in paths[1:4])
-        assert ('class="hero"' in html) == (path == "/")
+        assert ('class="wrap welcome-banner"' in html) == (path == "/")
         assert ('class="story"' in html) == (path == "/sobre")
         assert ('class="contact-topics"' in html) == (path == "/contato")
         assert 'href="/#' not in html and "<script" not in html

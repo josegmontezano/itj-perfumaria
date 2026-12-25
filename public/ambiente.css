@@ -1,0 +1,162 @@
+/* Uma única composição arquitetônica. O mesmo alinhamento vale para a navegação,
+   o banner, as coleções, os benefícios e o rodapé. */
+body.store {
+  --gutter: clamp(16px, 3.2vw, 72px);
+  --space: clamp(16px, 1.6vw, 28px);
+  background-color: #110c08 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, #3d271660, transparent 56rem),
+    linear-gradient(90deg, #0e0a07, #1b120c 50%, #0e0a07) !important;
+  background-size: auto !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+body.store::before, body.store::after {
+  /* Não repetir nem esticar as antigas tiras de colunas. */
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+.store .wrap {
+  width: min(1600px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+.store .store-head {
+  background: #110c08;
+  border-bottom: 1px solid #ad8551;
+  box-shadow: 0 5px 22px #09060360;
+}
+.store .store-tabs a {min-height: 90px}
+.store .welcome-banner {
+  min-height: 365px; max-height: 480px; aspect-ratio: 3 / 1;
+  margin-block: var(--space);
+  position: relative; isolation: isolate;
+  display: grid; place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #aa824c;
+  background: #1b100b;
+  box-shadow: 0 18px 48px #0005;
+}
+.welcome-media {
+  position: absolute; inset: 0; z-index: -2;
+}
+.welcome-art {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  max-width: none;
+}
+.welcome-banner::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 46%, #100b072b 0%, #140c081a 35%, transparent 70%),
+    linear-gradient(0deg, #0d080630 0%, transparent 28%);
+}
+.welcome-copy {
+  width: min(100%, 890px); padding: clamp(38px, 4.4vw, 74px) clamp(20px, 4.5vw, 70px);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(12px, 1.25vw, 22px);
+}
+.welcome-copy .eyeline {
+  color: #f1cb83; font: 600 clamp(11px,1.05vw,14px)/1.4 system-ui, sans-serif;
+  letter-spacing: .25em;
+}
+.store .welcome-copy h1 {
+  color: #ffe7b3;
+  font: 600 clamp(36px, 3.65vw, 64px)/1.10 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.028em; margin: 0; max-width: 100%;
+  text-wrap: balance; text-shadow: 0 2px 16px #0a0504d9;
+}
+.welcome-rule {
+  display: flex; align-items: center; justify-content: center;
+  width: clamp(120px, 27vw, 330px); height: 12px; gap: 10px;
+}
+.welcome-rule::before,.welcome-rule::after {
+  content: ""; height: 1px; flex: 1;
+  background: linear-gradient(90deg, transparent, #d4a960);
+}
+.welcome-rule::after {transform: scaleX(-1)}
+.welcome-rule span {
+  width: 6px; height: 6px; background: #e8ba70; transform: rotate(45deg);
+}
+.store .welcome-copy p {
+  color: #fff3de; max-width: 40ch; font: 400 clamp(17px,1.45vw,22px)/1.55 Georgia, serif;
+  margin: 0; text-wrap: balance; text-shadow: 0 2px 8px #080402;
+}
+.store .welcome-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 48px; padding: 12px clamp(16px, 2vw, 30px); margin: 6px 0 0;
+  background: linear-gradient(150deg,#f7dca3,#d2a15a);
+  border: 1px solid #fae1a8; border-radius: 8px;
+  font: 650 15px/1.4 system-ui, sans-serif;
+  color: #211407; box-shadow: 0 6px 24px #08040160;
+}
+.store .welcome-cta:hover {background: #ffdf9c}
+.welcome-cta svg {width: 18px; height: 18px; flex: 0 0 18px}
+.store .featured-links {margin-block: var(--space)}
+.store .featured-link {
+  padding-block: clamp(18px, 1.8vw, 30px);
+  border-radius: 14px; border-color: #8b693e;
+}
+.store .benefits {
+  width: min(1600px, calc(100% - 2 * var(--gutter)));
+  gap: 0; min-height: 96px; margin-block: var(--space);
+  padding: 16px clamp(8px,1.2vw,24px);
+  background: linear-gradient(180deg, #22160f, #170f0a);
+  border: 1px solid #8c693c; box-shadow: none;
+}
+.store .benefits > div {justify-content: center; gap: 12px; padding-inline: clamp(8px,1.25vw,22px)}
+.store .benefits strong {color: #f9e6c0; line-height: 1.3}
+.store .benefits small {color: #dccbb3; line-height: 1.4}
+.store .traffic-consent {
+  margin-block: var(--space);
+  border-color: #785c39;
+  background: #1e150ef5;
+}
+.store .footer {margin-top: var(--space); background: #120c08 !important; border-color: #62482b}
+.store #catalogo {padding-block: clamp(28px,3.1vw,48px) var(--space)}
+.store .page-intro {gap: 11px}
+.store .page-intro p {max-width: 62ch}
+.store .listing-tools {margin-block: var(--space)}
+.story-image {
+  background: linear-gradient(#180e0738,#110c0860), url('/images/ambiente-itj.webp') center / cover no-repeat;
+}
+.contact-copy {
+  background: linear-gradient(125deg,#160a03ed 12%,#170c06a8 90%),url('/images/ambiente-itj.webp') center / cover no-repeat;
+}
+@media (max-width: 1120px) {
+  .store .store-tabs a {min-height: 64px}
+}
+@media (max-width: 850px) {
+  body.store {--gutter: clamp(16px,3vw,26px); --space: 16px}
+  .store .welcome-banner {min-height: 365px; aspect-ratio: auto}
+  .store .benefits {padding: 12px 10px}
+  .store .benefits > div {gap: 8px; justify-content: flex-start}
+}
+@media (min-width: 681px) and (max-width: 850px) {
+  .store .benefits {grid-template-columns: repeat(6, minmax(0,1fr))}
+  .store .benefits > div {grid-column: span 2; justify-content: center}
+  .store .benefits > div:nth-child(n+4) {grid-column: span 3; padding-top: 12px}
+}
+@media (max-width: 680px) {
+  body.store {--gutter: 14px; --space: 14px}
+  .store .store-tabs a {min-height: 44px}
+  .store .welcome-banner {min-height: clamp(340px, 82vw, 450px); max-height: none; aspect-ratio: auto; border-radius: 12px}
+  .welcome-copy {gap: 12px; padding: 32px 22px}
+  .store .welcome-copy h1 {font-size: clamp(31px, 7.5vw, 40px); max-width: 80%}
+  .store .welcome-copy p {font-size: 17px; line-height: 1.5; max-width: 84%}
+  .welcome-banner::after {
+    background: radial-gradient(ellipse at center, #100b0750 0%, #140b0820 55%, transparent 100%);
+  }
+  .store .featured-link {padding-block: 14px}
+  .store .benefits {padding: 12px; min-height: 0}
+  .store .benefits > div {padding: 8px 5px}
+  .store .footer {margin-top: 18px}
+}
+@media (max-width:359px) {
+  body.store {--gutter: 11px}
+  .welcome-copy {padding-inline: 16px}
+  .store .welcome-copy h1 {font-size: 30px; max-width: 86%}
+  .store .welcome-cta {padding-inline: 12px; font-size: 14px}
+}

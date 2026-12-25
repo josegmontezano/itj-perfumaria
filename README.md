@@ -25,6 +25,10 @@ A busca do cabeçalho consulta o catálogo completo. Os filtros de cada coleçã
 - O endereço antigo `/admin.html` leva a `/admin`. As páginas de estoque, financeiro e estatísticas, inclusive o CSV, exigem uma sessão válida. O login usa scrypt, expira em oito horas e limita as tentativas por origem. As requisições que modificam dados precisam vir da própria página em HTTPS.
 - Os links externos das fichas permitem consultar as referências fornecidas para cada fragrância. A disponibilidade das páginas dos fabricantes pode mudar.
 
+## Identidade visual
+
+O banner usa uma composição arquitetônica original em WebP, com uma versão panorâmica e uma versão preparada para telas estreitas. As fotos de fundo mantêm suas proporções com `object-fit: cover`; as antigas imagens laterais repetidas deixam de ser usadas. A navegação, o banner, as coleções e os benefícios usam a mesma largura e margens responsivas. As fotos dos perfumes continuam as mesmas.
+
 ## Implantação na Vercel
 
 Use a raiz do repositório, com `app.py` e `vercel.json`. A configuração seleciona Flask e a versão do Python está em `.python-version`. Mantenha os comandos de compilação, instalação e a pasta de saída nos padrões do framework. A Vercel instala `requirements.txt` e atende os arquivos de `public/` pela CDN.
