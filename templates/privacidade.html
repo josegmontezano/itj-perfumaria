@@ -1,0 +1,17 @@
+{% if not privacy or request.args.get("privacidade") %}
+<section id="privacidade" class="wrap traffic-consent" aria-label="Privacidade e estatísticas">
+  <div>
+    <strong>Privacidade e estatísticas</strong>
+    <p>Podemos contar suas visitas e estimar município, estado e país pela rede de acesso? Usamos cookies com identificadores aleatórios e guardamos os registros por até 25 meses. Você pode mudar sua escolha no rodapé.</p>
+    {% if privacy %}<p>Estatísticas {{ 'ativadas' if privacy=='sim' else 'desativadas' }}. Ao recusar, você apaga os acessos vinculados ao identificador atual deste navegador.</p>{% endif %}
+  </div>
+  <form action="/privacidade" method="post" class="traffic-choice">
+    <input type="hidden" name="pagina" value="{{ request.path }}">
+    {% for key,value in preference_params.items() %}
+    <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+    <button type="submit" class="secondary" name="escolha" value="nao">Não permitir</button>
+    <button type="submit" class="btn" name="escolha" value="sim">Permitir</button>
+  </form>
+</section>
+{% endif %}

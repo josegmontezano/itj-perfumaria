@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="wrap info-page">
+  <div class="contact-page">
+    <div class="contact-copy">
+      <span class="eyeline">ITJ Perfumaria Árabe</span>
+      <h1>Contato</h1>
+      <p>Nosso atendimento é pelo WhatsApp.</p>
+      <a class="contact-phone" href="{{ wa }}" target="_blank" rel="noopener">{{ icon("whatsapp") }} (21) 99431-0844</a>
+      <a class="btn" href="{{ wa }}" target="_blank" rel="noopener">Abrir WhatsApp {{ icon("arrow") }}</a>
+    </div>
+    <div class="contact-topics">
+      <h2>Como podemos ajudar?</h2>
+      <p>Escolha um assunto para abrir a conversa. Você pode editar a mensagem antes de enviar.</p>
+      {% for topic, link in topics %}
+      <a href="{{ link }}" target="_blank" rel="noopener">
+        {{ icon(["new", "truck", "bag"][loop.index0]) }}
+        <span>{{ topic }}</span>{{ icon("arrow") }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -91,20 +91,79 @@ def client(monkeypatch):
         yield get, post, login, con
 
 
+def test_pages_and_links(client):
+    get, post, _, con = client
+    paths = ["/", "/produtos", "/lancamentos", "/promocoes", "/sobre", "/contato"]
+    titles = set()
+    for path in paths:
+        response = get(path)
+        assert response.status_code == 200
+        html = response.text
+        titles.add(re.search("<title>(.*?)</title>", html)[1])
+        assert html.count("<h1>") == 1
+        nav = html.split('<nav class="store-tabs"', 1)[1].split("</nav>", 1)[0]
+        assert re.findall('href="([^"]*)"', nav) == paths
+        assert nav.count('aria-current="page"') == 1
+        assert re.search(
+            'href="' + path + '" data-menu="[a-z]+" aria-current="page"', nav
+        )
+        assert '<form action="/produtos"' in html
+        assert ('id="products"' in html) == (path in paths[1:4])
+        assert ('class="hero"' in html) == (path == "/")
+        assert ('class="story"' in html) == (path == "/sobre")
+        assert ('class="contact-topics"' in html) == (path == "/contato")
+        assert 'href="/#' not in html and "<script" not in html
+    assert len(titles) == 6
+    assert get("/contato").text.count("https://wa.me/5521994310844?text=") == 3
+    assert get("/?q=Obsidian").location == "/produtos?q=Obsidian"
+    assert get("/?ordem=new").location == "/lancamentos"
+    assert get("/?promo=1&marca=Rayhaan").location == "/promocoes?marca=Rayhaan"
+    result = post("/privacidade", escolha="nao", pagina="/promocoes", marca="Rayhaan")
+    assert result.location == "/promocoes?marca=Rayhaan"
+    assert (
+        post("/privacidade", escolha="nao", pagina="//outro.invalid").status_code == 400
+    )
+    assert con.execute("SELECT count(*) FROM products WHERE active").fetchone()[0] == 32
+
+
+def test_collections(client):
+    get, _, _, con = client
+
+    def ids(path):
+        return [int(x) for x in re.findall(r'id="item-([0-9]+)"', get(path).text)]
+
+    newest = con.execute(
+        "SELECT id FROM products WHERE active ORDER BY id DESC LIMIT 10"
+    ).fetchall()
+    promos = con.execute(
+        "SELECT id FROM products WHERE active AND discount>0"
+    ).fetchall()
+    assert ids("/lancamentos") == [x[0] for x in newest]
+    assert set(ids("/promocoes")) == {x[0] for x in promos}
+    assert ids("/lancamentos?q=Obsidian") == []
+    assert ids("/promocoes?q=Obsidian") == [2]
+    assert ids("/promocoes?q=Sitar") == []
+    assert set(ids("/lancamentos?ordem=asc")) == {x[0] for x in newest}
+    assert ids("/lancamentos?promo=1") == [25]
+    assert 'action="/lancamentos"' in get("/lancamentos?ordem=desc").text
+
+
 def test_catalogue_cart_and_checkout(client):
     get, post, _, _ = client
-    html = get("/").text
+    html = get("/produtos").text
     assert (
         html.count("<article ") == 32 and 'item-23"' not in html and "Obsidian" in html
     )
     assert "<script" not in html and "48h" in html
-    assert get("/?q=Obsidian").text.count("<article ") == 1
-    assert "<script>alert" not in get("/?q=<script>alert").text
+    assert get("/produtos?q=Obsidian").text.count("<article ") == 1
+    assert "<script>alert" not in get("/produtos?q=<script>alert").text
     assert len(get("/api/stock").json) == 32
     assert "limite" in post("/sacola", id=23, acao="mais").location
     for _i in range(2):
         response = post("/sacola", id=2, acao="mais")
         assert "Secure" in response.headers["Set-Cookie"]
+    for path in ("/", "/produtos", "/lancamentos", "/promocoes", "/sobre", "/contato"):
+        assert '<span id="cartCount">2</span>' in get(path).text
     cart = get("/sacola").text
     assert "528,20" in cart and "556,00" in get("/sacola?pagamento=card").text
     revision = re.search('name="revisao" value="([a-f0-9]+)"', cart)[1]
@@ -189,8 +248,8 @@ def test_optional_statistics(client):
     assert counts() == initial
     post("/privacidade", escolha="sim")
     get("/")
-    get("/?q=Obsidian")
-    get("/")
+    get("/produtos?q=Obsidian")
+    get("/lancamentos")
     assert counts() == (initial[0] + 2, initial[1] + 1, initial[2] + 1)
     login()
     for period in ("day", "half", "month", "year"):

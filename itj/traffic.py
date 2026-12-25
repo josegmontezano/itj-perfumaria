@@ -40,10 +40,10 @@ def identifier(name):
         return None
 
 
-def privacy(action=None):
+def privacy(action=None, destination="/"):
     if action is None:
         return request.cookies.get(PREF)
-    response = redirect("/#catalogo", 303)
+    response = redirect(destination, 303)
     if action == "nao":
         visitor = identifier(VISITOR)
         if visitor:

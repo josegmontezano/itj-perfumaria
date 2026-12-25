@@ -1,13 +1,25 @@
-      <section class="about" id="sobre">
-        <div class="wrap">
-          <img src="/images/itj-logo.jpg" alt="Logo ITJ" loading="lazy" />
-          <div>
-            <div class="kicker">Conheça a ITJ</div>
-            <h2>Mais que perfumes, uma experiência.</h2>
-            <p class="muted">
-              Explore fragrâncias para diferentes estilos e ocasiões. Conte com atendimento direto para
-              escolher seu perfume e confirmar entrega e pagamento.
-            </p>
-          </div>
-        </div>
-      </section>
+{% extends "base.html" %}
+{% block body %}
+<section class="wrap info-page">
+  <div class="story">
+    <div class="story-image">
+      <img src="/images/itj-logo.jpg" alt="ITJ Perfumaria Árabe">
+    </div>
+    <div class="story-copy">
+      <span class="eyeline">ITJ Perfumaria Árabe</span>
+      <h1>Sobre nós</h1>
+      <p>Na ITJ, reunimos perfumes árabes e nacionais para quem procura uma fragrância para o dia a dia, uma ocasião especial ou um presente.</p>
+      <p>Você pode explorar o catálogo por marca ou família olfativa. Se já tem um perfume favorito, conte à nossa equipe o que mais gosta nele. Pelo WhatsApp, ajudamos você a encontrar opções com notas parecidas.</p>
+      <div class="actions">
+        <a class="btn" href="/produtos">Ver produtos</a>
+        <a class="secondary" href="/contato">Falar com a equipe</a>
+      </div>
+    </div>
+  </div>
+  <div class="buying">
+    <div>{{ icon("bag") }}<div><h2>Escolha</h2><p>Veja as notas de cada fragrância e adicione seus perfumes à sacola.</p></div></div>
+    <div>{{ icon("pay") }}<div><h2>Pagamento</h2><p>Escolha Pix, cartão ou dinheiro e confirme o pedido pelo WhatsApp.</p></div></div>
+    <div>{{ icon("truck") }}<div><h2>Postagem</h2><p>Em até 48h após a confirmação para itens disponíveis. Para encomendas, consulte o prazo.</p></div></div>
+  </div>
+</section>
+{% endblock %}

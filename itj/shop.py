@@ -1,15 +1,47 @@
-"""A vitrine é uma página pronta. Filtros e sacola usam formulários HTML."""
+"""Páginas da loja, filtros e sacola servidos em HTML pelo Flask."""
 
 import re
 import unicodedata
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
-from flask import Blueprint, abort, make_response, redirect, render_template, request
+from flask import Blueprint, abort, redirect, render_template, request
 
 from itj.core import WHATSAPP, all_rows, choice, cookie, digest, money, number, one
 from itj.traffic import privacy, register_visit
 
 shop = Blueprint("shop", __name__)
+# A ordem das páginas define o menu em todos os tamanhos de tela.
+PAGES = {
+    "/": ("home", "Início", "Conheça a seleção de perfumes árabes e nacionais da ITJ."),
+    "/produtos": (
+        "all",
+        "Produtos",
+        "Encontre perfumes por nome, marca ou notas olfativas.",
+    ),
+    "/lancamentos": (
+        "new",
+        "Lançamentos",
+        "As fragrâncias mais recentes do nosso catálogo.",
+    ),
+    "/promocoes": (
+        "promo",
+        "Promoções",
+        "Confira em cada perfume o desconto e as formas de pagamento à vista.",
+    ),
+    "/sobre": (
+        "about",
+        "Sobre nós",
+        "Conheça a ITJ Perfumaria Árabe e saiba como escolher e pedir seu perfume.",
+    ),
+    "/contato": (
+        "contact",
+        "Contato",
+        "Fale com a ITJ pelo WhatsApp para escolher um perfume ou acompanhar seu pedido.",
+    ),
+}
+CATALOG_PATHS = ("/produtos", "/lancamentos", "/promocoes")
+FILTER_KEYS = ("q", "marca", "familia", "estoque", "promo", "ordem")
+NEWEST_COUNT = 10
 BAG = "__Host-itj_bag"
 METHODS = {"pix": "Pix", "card": "Cartão de crédito", "cash": "Dinheiro"}
 ORDER = [20, 21, 22, 2, 3, 4, 5, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
@@ -94,20 +126,119 @@ def health():
     return {"ok": True}
 
 
+def filter_params(values):
+    return {key: values[key][:140] for key in FILTER_KEYS if values.get(key)}
+
+
+def with_query(path, params):
+    return path + "?" + urlencode(params) if params else path
+
+
+@shop.context_processor
+def navigation():
+    path = request.path
+    key, title, description = PAGES.get(
+        path, ("bag", "Sua sacola", "Confira seu pedido na ITJ.")
+    )
+    params = filter_params(request.args) if path in CATALOG_PATHS else {}
+    return {
+        "pages": PAGES,
+        "tab": key,
+        "page_title": title,
+        "description": description,
+        "count": sum(read_bag().values()),
+        "privacy": privacy(),
+        "preference_params": params,
+        "preference_link": with_query(
+            path if path in PAGES else "/", {**params, "privacidade": "1"}
+        )
+        + "#privacidade",
+    }
+
+
+@shop.after_request
+def visits(response):
+    if (
+        request.method == "GET"
+        and response.status_code == 200
+        and request.path in PAGES
+        and not {*FILTER_KEYS, "privacidade"}.intersection(request.args)
+    ):
+        register_visit(response)
+    return response
+
+
 @shop.get("/index.html")
 def index():
-    return redirect("/", 308)
+    return redirect(with_query("/", filter_params(request.args)), 308)
+
+
+def collection(rows, path):
+    # O catálogo histórico não tem data de lançamento. Os IDs seguem a ordem de cadastro.
+    if path == "/lancamentos":
+        return sorted(rows, key=lambda p: -p["id"])[:NEWEST_COUNT]
+    if path == "/promocoes":
+        return [p for p in rows if p["discount"] > 0]
+    return rows
 
 
 @shop.get("/")
 def home():
-    args = request.args
+    # Links de busca e de coleções divulgados na versão anterior.
+    if set(FILTER_KEYS).intersection(request.args):
+        params = filter_params(request.args)
+        path = "/produtos"
+        if params.get("promo") == "1":
+            path = "/promocoes"
+            params.pop("promo")
+        elif params == {"ordem": "new"}:
+            path = "/lancamentos"
+            params.clear()
+        return redirect(with_query(path, params), 302)
+
     rows = products()
+    return render_template(
+        "loja.html",
+        previews={
+            path: collection(rows, path)[:2] for path in ("/lancamentos", "/promocoes")
+        },
+    )
+
+
+@shop.get("/sobre")
+def about():
+    return render_template("sobre.html")
+
+
+@shop.get("/contato")
+def contact():
+    topics = [
+        ("Escolher uma fragrância", "Olá, ITJ! Podem me ajudar a escolher um perfume?"),
+        (
+            "Consultar estoque e prazo",
+            "Olá, ITJ! Gostaria de confirmar a disponibilidade de um perfume e o prazo de postagem.",
+        ),
+        (
+            "Acompanhar meu pedido",
+            "Olá, ITJ! Gostaria de saber se meu pedido já foi postado.",
+        ),
+    ]
+    return render_template(
+        "contato.html", topics=[(label, message(body)) for label, body in topics]
+    )
+
+
+@shop.get("/produtos")
+@shop.get("/lancamentos")
+@shop.get("/promocoes")
+def catalogue():
+    args = request.args
+    rows = collection(products(), request.path)
     q = args.get("q", "").strip()[:140]
     brand = args.get("marca", "")
     family = args.get("familia", "")
     available = args.get("estoque", "")
-    promo = args.get("promo") == "1"
+    promo = request.path != "/promocoes" and args.get("promo") == "1"
     mode = args.get("ordem", "")
     selected = [
         p
@@ -127,48 +258,35 @@ def home():
         "desc": lambda p: -p["price_cents"],
         "name": lambda p: norm(p["title"]),
     }
-    selected.sort(
-        key=sorting.get(
-            mode, lambda p: ORDER.index(p["id"]) if p["id"] in ORDER else 100 + p["id"]
+    if mode in sorting:
+        selected.sort(key=sorting[mode])
+    elif request.path != "/lancamentos":
+        selected.sort(
+            key=lambda p: ORDER.index(p["id"]) if p["id"] in ORDER else 100 + p["id"]
         )
+    return render_template(
+        "catalogo.html",
+        products=selected,
+        q=q,
+        brand=brand,
+        family=family,
+        available=available,
+        mode=mode,
+        promo=promo,
+        brands=sorted({p["brand"] for p in rows if p["brand"]}, key=norm),
+        families=sorted({p["family"] for p in rows if p["family"]}, key=norm),
+        filters=bool(brand or family or available or q or promo or mode),
     )
-    response = make_response(
-        render_template(
-            "loja.html",
-            products=selected,
-            q=q,
-            brand=brand,
-            family=family,
-            available=available,
-            mode=mode,
-            promo=promo,
-            brands=sorted({p["brand"] for p in rows if p["brand"]}, key=norm),
-            families=sorted({p["family"] for p in rows if p["family"]}, key=norm),
-            count=sum(read_bag().values()),
-            privacy=privacy(),
-            filters=bool(brand or family or available or q),
-        )
-    )
-    # Filtrar por marca, preço ou texto não cria uma nova visita.
-    if (
-        not {
-            "q",
-            "marca",
-            "estoque",
-            "familia",
-            "ordem",
-            "promo",
-            "privacidade",
-        }.intersection(args)
-        and request.method == "GET"
-    ):
-        register_visit(response)
-    return response
 
 
 @shop.post("/privacidade")
 def preference():
-    return privacy(choice(request.form.get("escolha"), ("sim", "nao")))
+    # Aceitamos apenas páginas da loja. Nunca redirecionar para um URL livre do formulário.
+    path = choice(request.form.get("pagina", "/"), PAGES)
+    params = filter_params(request.form) if path in CATALOG_PATHS else {}
+    return privacy(
+        choice(request.form.get("escolha"), ("sim", "nao")), with_query(path, params)
+    )
 
 
 def order(payment):
@@ -212,7 +330,6 @@ def bag():
     return render_template(
         "sacola.html",
         **order(payment),
-        count=sum(read_bag().values()),
         methods=METHODS,
         notice=notices.get(request.args.get("aviso")),
     )

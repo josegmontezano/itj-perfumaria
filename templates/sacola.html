@@ -22,7 +22,7 @@
   </div>
   {% else %}<p>Sua sacola está vazia.</p>{% endfor %}
   <form class="cart-utilities" method="post" action="/sacola">
-    <a class="secondary" href="/#catalogo">Continuar comprando</a>
+    <a class="secondary" href="/produtos">Continuar comprando</a>
     {% if lines %}<button class="secondary" name="acao" value="limpar">Esvaziar sacola</button>{% endif %}
   </form>
   {% if lines %}

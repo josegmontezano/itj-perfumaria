@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block body %}
+      <section class="wrap section" id="catalogo">
+        <div class="page-intro">
+          <span class="eyeline">ITJ Perfumaria Árabe</span>
+          <h1>{{ page_title }}</h1>
+          <p>{{ description }}</p>
+        </div>
+        <div class="listing-tools">
+          <details class="filter-panel"{% if filters and not q %} open{% endif %}>
+            <summary>Filtrar e ordenar perfumes</summary>
+            <form action="{{ request.path }}" method="get">
+              <div class="tools">
+                <input id="q" name="q" maxlength="140" type="search" aria-label="Buscar perfume" value="{{ q }}" placeholder="Nome, marca ou notas">
+                <select name="marca" aria-label="Marca"><option value="">Todas as marcas</option>
+                  {% for name in brands %}<option {% if name==brand %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <select name="familia" aria-label="Família"><option value="">Todas as fragrâncias</option>
+                  {% for name in families %}<option {% if name==family %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <select name="estoque" aria-label="Disponibilidade">
+                  {% for k,v in [('','Todos os estoques'),('yes','Disponíveis'),('unknown','A confirmar'),('no','Esgotados')] %}
+                  <option value="{{ k }}" {% if k==available %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                </select>
+                <select name="ordem" aria-label="Ordenar">
+                  {% for k,v in [('','Ordem padrão'),('new','Mais recentes'),('asc','Menor preço'),('desc','Maior preço'),('name','Nome A–Z')] %}
+                  <option value="{{ k }}" {% if k==mode %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="actions">
+                {% if tab != "promo" %}<label class="check"><input type="checkbox" name="promo" value="1" {% if promo %}checked{% endif %}> Apenas promoções</label>{% endif %}
+                <button class="btn">Aplicar filtros</button><a class="secondary" href="{{ request.path }}">Limpar</a>
+              </div>
+            </form>
+          </details>
+          <div id="status" class="muted" role="status">
+            {{ products|length }} {{ "perfume encontrado" if products|length==1 else "perfumes encontrados" }}
+            {% if q %} para “{{ q }}”{% endif %}
+            {% if filters %} · <a href="{{ request.path }}"><u>Limpar filtros</u></a>{% endif %}
+          </div>
+        </div>
+        {% include "privacidade.html" %}
+        <div class="grid" id="products" role="region" aria-label="Perfumes">
+          {% for p in products %}
+          <article class="product" id="item-{{ p.id }}">
+            <button class="photo" type="button" popovertarget="perfume-{{ p.id }}" aria-label="Detalhes de {{ p.title }}">
+              <img class="product-cutout local-cutout" src="{{ p.image_path }}" alt="{{ p.title }}" decoding="async" loading="{{ 'eager' if loop.index <= 3 else 'lazy' }}">
+            </button>
+            <div class="info">
+              <div class="brand">{{ p.brand or p.family }}</div>
+              <h3><button type="button" class="product-title" popovertarget="perfume-{{ p.id }}">{{ p.name }}</button></h3>
+              <p class="card-notes" title="{{ p.notes }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2q1 6 5 9t1 8q-6 6-12 0-4-5 3-12-1 5 2 7 3-3 1-1Z"/></svg>
+                <span>{{ p.notes.split(';')[0] }}</span>
+              </p>
+              <span class="stock {{ p.availability }}">● {{ p.label }}</span>
+              <div class="price">{{ p.price_cents|brl }}</div>
+              {% if p.discount %}<div class="cash">{{ p.cash_price|brl }} à vista ({{ p.discount }}% {{ "no dinheiro" if p.discount_scope=="cash" else "no Pix ou dinheiro" }})</div>{% endif %}
+            </div>
+            <form class="card-actions" method="post" action="/sacola">
+              <input type="hidden" name="id" value="{{ p.id }}">
+              <a class="direct-wa" target="_blank" rel="noopener" href="{{ p.direct }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.8 11.5a8.8 8.8 0 0 1-12.7 8L3 21l1.5-5A8.8 8.8 0 1 1 20.8 11.5Z"/><path d="M8 7c-2 3 3 9 6 9l2-2-3-2-1 1-2-2 1-1-2-3z"/></svg>
+                <span>{{ 'Comprar no WhatsApp' if p.stock!=0 else 'Consultar reposição' }}</span>
+              </a>
+              <button class="add-bag" name="acao" value="mais" aria-label="Adicionar {{ p.title }} à sacola" {% if p.stock==0 %}disabled{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7h14l2 14H3zM9 9V6a3 3 0 0 1 6 0v3M12 11v6M9 14h6"/></svg>
+              </button>
+            </form>
+            <div class="ficha" id="perfume-{{ p.id }}" popover aria-label="{{ p.title }}" role="dialog">
+              <button type="button" class="close" popovertarget="perfume-{{ p.id }}" popovertargetaction="hide" aria-label="Fechar">×</button>
+              <div class="detail">
+                <div class="detail-art"><img class="product-cutout local-cutout" src="{{ p.image_path }}" alt="{{ p.name }}" loading="lazy"></div>
+                <div><div class="brand">{{ p.brand }}</div><h2>{{ p.name }}</h2>
+                  <p>{{ p.family }}</p><span class="stock {{ p.availability }}">● {{ p.label }}</span>
+                  <p class="price">{{ p.price_cents|brl }}</p>
+                  {% if p.discount %}<p>{{ p.cash_price|brl }} à vista {{ "no dinheiro" if p.discount_scope=="cash" else "no Pix ou dinheiro" }}.</p>{% endif %}
+                  {% if p.description %}<p>{{ p.description }}</p>{% endif %}
+                  <div class="notes"><strong>Notas olfativas</strong>
+                    {% for note in p.notes.split(';') %}<br>{{ note.strip() or 'A confirmar' }}{% endfor %}
+                  </div>
+                  <div class="source-line">{% if p.source_url %}<a target="_blank" rel="noopener noreferrer" href="{{ p.source_url }}">Consultar referência</a>{% endif %}
+                    <small>{% if p.id in [5,27,28,30,31,33] %}Fotografia de referência fornecida pela loja.{% elif p.id in [12,15,16,18,22] %}Composição de fotos do frasco e da caixa.{% elif p.id in [3,6,10,17,19] %}Fotografia do conjunto.{% else %}Fotografia de catálogo.{% endif %}</small>
+                  </div>
+                  <form class="actions" method="post" action="/sacola">
+                    <input type="hidden" name="id" value="{{ p.id }}">
+                    <button class="btn" name="acao" value="mais" {% if p.stock==0 %}disabled{% endif %}>Adicionar à sacola</button>
+                    <a class="secondary" href="{{ p.direct }}" target="_blank" rel="noopener">Consultar no WhatsApp</a>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </article>
+          {% else %}
+          <p class="empty">{% if filters %}Nenhum perfume corresponde aos filtros. <a href="{{ request.path }}"><u>Limpar busca</u></a>
+            {% elif tab == "promo" %}Sem promoções no momento. <a href="/produtos"><u>Conhecer o catálogo</u></a>
+            {% else %}Nenhum perfume disponível no momento. <a href="/contato"><u>Fale com a ITJ</u></a>{% endif %}</p>
+          {% endfor %}
+        </div>
+      </section>
+{% endblock %}

@@ -2,7 +2,20 @@
 
 [Loja](https://itj-perfumaria.vercel.app/) · [Área administrativa](https://itj-perfumaria.vercel.app/admin) · [Repositório](https://github.com/josegmontezano/itj-perfumaria)
 
-A página da loja é montada no servidor em Python 3.12, com Flask e modelos HTML. Os arquivos de estilo e as fotos estão em `public/`. Os formulários funcionam sem JavaScript e sem instalação pelo cliente. A Vercel hospeda a página e o Neon mantém os dados em PostgreSQL.
+As páginas da loja são montadas no servidor em Python 3.12, com Flask e modelos HTML. Os arquivos de estilo e as fotos estão em `public/`. Os formulários funcionam sem JavaScript e sem instalação pelo cliente. A Vercel hospeda o site e o Neon mantém os dados em PostgreSQL.
+
+## Navegação
+
+| Aba | Endereço | Conteúdo |
+| --- | --- | --- |
+| Início | `/` | Entrada da loja e atalhos para as coleções |
+| Produtos | `/produtos` | Todos os perfumes ativos |
+| Lançamentos | `/lancamentos` | Os dez últimos cadastros ativos, por código decrescente |
+| Promoções | `/promocoes` | Apenas perfumes ativos com desconto acima de zero |
+| Sobre nós | `/sobre` | Apresentação da loja, compra e postagem |
+| Contato | `/contato` | Atendimento por assunto no WhatsApp |
+
+A busca do cabeçalho consulta o catálogo completo. Os filtros de cada coleção restringem apenas os itens daquela página. Os links antigos com `?q=`, `?ordem=new` e `?promo=1` redirecionam para as páginas correspondentes. A sacola permanece disponível em todas as abas. Lançamentos segue a ordem de inclusão no catálogo porque o cadastro não tem uma data de lançamento do fabricante.
 
 ## Funcionamento
 
@@ -35,7 +48,7 @@ Antes de publicar, confira se `/api/health` retorna sucesso e se `/api/stock` co
 
 ## Estatísticas e privacidade
 
-O painel conta visitas à vitrine mediante autorização. A primeira quinzena vai do dia 1 ao 15 e a segunda vai do dia 16 ao fim do mês. Dia, mês, ano, picos e exportação CSV usam o horário de Brasília. Os períodos contam identificadores únicos, sem somar totais diários. Cada navegador pode gerar um identificador. Uma sessão expira após 30 minutos de inatividade.
+O painel conta acessos às seis páginas da vitrine mediante autorização. Mudar de página registra outro acesso e mantém a identificação do visitante e da sessão dentro do prazo de validade dos cookies. A primeira quinzena vai do dia 1 ao 15 e a segunda vai do dia 16 ao fim do mês. Dia, mês, ano, picos e exportação CSV usam o horário de Brasília. Os períodos contam identificadores únicos, sem somar totais diários. Cada navegador pode gerar um identificador. Uma sessão expira após 30 minutos de inatividade.
 
 O município, estado e país são estimados a partir dos cabeçalhos geográficos da Vercel. O registro estatístico não salva IP completo, endereço, bairro ou coordenadas. A limpeza durante o uso remove eventos com mais de 25 meses. A opção de privacidade no rodapé apaga os acessos vinculados ao identificador do cookie atual quando a autorização é retirada.
 
