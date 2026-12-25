@@ -21,7 +21,7 @@ A busca do cabeçalho consulta o catálogo completo. Os filtros de cada coleçã
 
 - O catálogo consulta os produtos ativos, permite filtrar por marca, família, disponibilidade e promoção e tem busca sem diferenciação de acentos. O catálogo inicial contém 38 cadastros e 37 ativos, com Rayhaan Obsidian visível e Terra oculto.
 - A sacola guarda códigos e quantidades em um cookie de sete dias. O servidor recalcula preços, descontos e disponibilidade antes de abrir o WhatsApp. O pedido depende de confirmação e não gera reserva, baixa de estoque ou lançamento financeiro.
-- Para informar estoque a confirmar, deixe a quantidade em branco. Para esgotado, use zero. O painel registra as alterações nas quantidades e no financeiro pelo histórico do PostgreSQL. Se duas pessoas editarem a mesma versão, a segunda deve recarregar os dados.
+- Para informar estoque a confirmar, deixe a quantidade em branco. Para esgotado, use zero. A vitrine e as fotos ficam em escala de cinza enquanto a quantidade for zero. Uma quantidade positiva devolve automaticamente as cores originais. O painel registra as alterações nas quantidades e no financeiro pelo histórico do PostgreSQL. Se duas pessoas editarem a mesma versão, a segunda deve recarregar os dados.
 - O endereço antigo `/admin.html` leva a `/admin`. As páginas de estoque, financeiro e estatísticas, inclusive o CSV, exigem uma sessão válida. O login usa scrypt, expira em oito horas e limita as tentativas por origem. As requisições que modificam dados precisam vir da própria página em HTTPS.
 - Os links externos das fichas permitem consultar as referências fornecidas para cada fragrância. A disponibilidade das páginas dos fabricantes pode mudar.
 

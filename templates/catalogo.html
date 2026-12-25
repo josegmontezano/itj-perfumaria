@@ -42,7 +42,7 @@
         {% include "privacidade.html" %}
         <div class="grid" id="products" role="region" aria-label="Perfumes">
           {% for p in products %}
-          <article class="product" id="item-{{ p.id }}">
+          <article class="product{% if p.stock == 0 %} esgotado{% endif %}" id="item-{{ p.id }}">
             <button class="photo" type="button" popovertarget="perfume-{{ p.id }}" aria-label="Detalhes de {{ p.title }}">
               {{ foto(p, p.title, 'product-cutout local-cutout', 'eager' if loop.index <= 3 else 'lazy') }}
             </button>
@@ -67,7 +67,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7h14l2 14H3zM9 9V6a3 3 0 0 1 6 0v3M12 11v6M9 14h6"/></svg>
               </button>
             </form>
-            <div class="ficha" id="perfume-{{ p.id }}" popover aria-label="{{ p.title }}" role="dialog">
+            <div class="ficha{% if p.stock == 0 %} esgotado{% endif %}" id="perfume-{{ p.id }}" popover aria-label="{{ p.title }}" role="dialog">
               <button type="button" class="close" popovertarget="perfume-{{ p.id }}" popovertargetaction="hide" aria-label="Fechar">×</button>
               <div class="detail">
                 <div class="detail-art">{{ foto(p, p.name, 'product-cutout local-cutout') }}</div>

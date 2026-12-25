@@ -303,3 +303,42 @@ def test_tharawat(client):
         assert "1.554,00" in target
     login()
     assert get("/admin/estoque?q=Tharawat").text.count('<details class="editor"') == 5
+
+
+def test_sold_out_appearance(client):
+    get, post, _, con = client
+    # Um perfume com foto tradicional e outro com recorte da arte promocional.
+    ids = (2, 38)
+    previous = con.execute(
+        "SELECT id,stock FROM products WHERE id IN (2,38)"
+    ).fetchall()
+
+    def card(path, key):
+        return get(path).text.split(f'id="item-{key}">', 1)[1].split("</article>", 1)[0]
+
+    try:
+        for key in ids:
+            assert post("/sacola", id=key, acao="mais").status_code == 303
+        con.execute("UPDATE products SET stock=0 WHERE id IN (2,38)")
+        for key, path in ((2, "/promocoes"), (38, "/lancamentos")):
+            html = get(path).text
+            assert f'class="product esgotado" id="item-{key}"' in html
+            assert f'class="ficha esgotado" id="perfume-{key}"' in html
+            assert "foto-esgotada" in card(path, key)
+            assert "Esgotado" in card(path, key)
+            assert "Consultar reposição" in card(path, key)
+            assert 'disabled' in card(path, key)
+            assert "limite" in post("/sacola", id=key, acao="mais").location
+        assert get("/").text.count("foto-esgotada") == 2
+        assert get("/sacola").text.count("foto-esgotada") == 2
+        assert 'class="product" id="item-35"' in get("/produtos").text
+        assert 'foto-esgotada' not in card("/produtos", 35)
+        con.execute("UPDATE products SET stock=3 WHERE id IN (2,38)")
+        for key in ids:
+            assert f'class="product" id="item-{key}"' in get("/produtos").text
+            assert "foto-esgotada" not in card("/produtos", key)
+            assert "Disponível" in card("/produtos", key)
+        assert "foto-esgotada" not in get("/").text
+    finally:
+        for key, quantity in previous:
+            con.execute("UPDATE products SET stock=%s WHERE id=%s", (quantity, key))

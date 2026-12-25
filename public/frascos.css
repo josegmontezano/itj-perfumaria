@@ -94,3 +94,20 @@
     68.034% 33.659%, 67.578% 33.073%
   );
 }
+
+/* Estoque zero: sinal visual sem esconder o produto nem comprometer a leitura. */
+.store .product.esgotado,
+.store .ficha.esgotado {
+  filter: grayscale(1);
+}
+.store .foto-esgotada,
+.store img.foto-esgotada,
+.store .photo img.foto-esgotada,
+.store .detail-art img.foto-esgotada,
+.store .cart-thumb img.foto-esgotada {
+  filter: grayscale(1) drop-shadow(0 3px 3px #0009) !important;
+}
+.store .esgotado .stock.no {
+  color: #e5e5e5;
+  font-weight: 700;
+}

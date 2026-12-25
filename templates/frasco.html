@@ -1,8 +1,8 @@
 {# As artes da ITJ têm formatos diferentes. Cada janela mostra o frasco na escala da vitrine. #}
 {% macro foto(p, alt, classes='', loading='lazy') -%}
   {%- if p.id in (34, 35, 36, 37, 38) -%}
-  <span class="frasco frasco-{{ p.id }}"><img src="{{ p.image_path }}" alt="{{ alt }}" loading="{{ loading }}" decoding="async"></span>
+  <span class="frasco frasco-{{ p.id }}{% if p.stock == 0 %} foto-esgotada{% endif %}"><img src="{{ p.image_path }}" alt="{{ alt }}" loading="{{ loading }}" decoding="async"></span>
   {%- else -%}
-  <img class="{{ classes }}" src="{{ p.image_path }}" alt="{{ alt }}" decoding="async" loading="{{ loading }}">
+  <img class="{{ classes }}{% if p.stock == 0 %} foto-esgotada{% endif %}" src="{{ p.image_path }}" alt="{{ alt }}" decoding="async" loading="{{ loading }}">
   {%- endif -%}
 {%- endmacro %}
