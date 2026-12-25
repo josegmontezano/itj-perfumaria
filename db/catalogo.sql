@@ -34,3 +34,29 @@ INSERT INTO products(id,name,brand,price_cents,discount,discount_scope,family,no
 (32,'Hawas Black','Rasasi',31600,0,'cash_pix','Aromático frutado amadeirado','Bergamota, abacaxi e toranja; Cedro, patchouli e jasmim; Musgo de carvalho, madeiras e âmbar',NULL,'Eau de Parfum masculino, 100 ml. Notas conforme fabricante. Cartão em 3x sem juros, Pix ou dinheiro à vista; condição de entrada de 50% e saldo em 2 vezes a confirmar com a loja.',TRUE,1,'/images/32.webp',NULL,'2026-12-14T22:30:14.148Z'),
 (33,'Antique','Lattafa — Niche Emarati',39900,0,'cash_pix','Ambarado amadeirado','Cardamomo, figo, coco e chá preto; Íris, vetiver e jasmim; Âmbar, sândalo, fava tonka, caramelo e almíscar',NULL,'Eau de Parfum, 100 ml. Notas conforme fabricante. Cartão em 3x sem juros; Pix ou dinheiro com 50% de entrada e restante em 2 vezes, conforme anúncio e confirmação da loja.',TRUE,1,'/images/33.webp',NULL,'2026-12-14T22:30:14.148Z')
 ON CONFLICT (id) DO NOTHING;
+
+-- Tharawat. As quantidades ficam a confirmar até o primeiro ajuste na loja.
+INSERT INTO products
+  (id, name, brand, price_cents, discount, discount_scope, family, notes, stock, description, active, version, image_path)
+VALUES
+  (34, 'Eish Bikuli Fakhr', 'Tharawat', 31200, 0, 'cash_pix', 'Floral frutado',
+   'Frutas frescas, romã, lírios e aldeídos; Tuberosa, jasmim, gardênia, ylang-ylang, rosa, peônia e madressilva; Baunilha, almíscar branco, ambroxan e sândalo',
+   NULL, 'Live with Pride. A romã dá um toque fresco ao buquê de flores brancas. A baunilha e o sândalo deixam um fundo cremoso. Pagamento no cartão, Pix ou dinheiro.',
+   TRUE, 1, '/images/catalogue/34.webp'),
+  (35, 'Risalat Min Alaliha', 'Tharawat', 33900, 0, 'cash_pix', 'Oriental amadeirado',
+   'Bergamota, canela e lavanda; Conhaque, fava tonka e amêndoa; Couro, oud e baunilha',
+   NULL, 'Fragrância unissex. O frescor da bergamota e da lavanda dá lugar a um acorde de conhaque e amêndoa. A baunilha suaviza as notas de couro e oud. Pagamento no cartão, Pix ou dinheiro.',
+   TRUE, 1, '/images/catalogue/35.webp'),
+  (36, 'Alkuhul Alnabil', 'Tharawat', 30200, 0, 'cash_pix', 'Amadeirado gourmand',
+   'Conhaque; Carvalho, canela, fava tonka e hedione; Baunilha, pralinê, sândalo e amêndoa cristalizada',
+   NULL, 'Noble Alcohol. A combinação de conhaque e carvalho lembra o aroma de um barril de madeira. Canela e pralinê trazem um toque doce e especiado. Cartão em até 3x sem juros, Pix ou dinheiro.',
+   TRUE, 1, '/images/catalogue/36.webp'),
+  (37, 'Fawz Alnaadi', 'Tharawat', 31200, 0, 'cash_pix', 'Aquático amadeirado',
+   'Notas oceânicas, bergamota e frutas vermelhas; Violeta, madeiras brancas e sândalo; Almíscar, ambroxan e vetiver',
+   NULL, 'Club Win. A abertura fresca e frutada combina com a violeta e o sândalo. O vetiver dá um acabamento seco à fragrância. Preço de lançamento para cartão, Pix ou dinheiro.',
+   TRUE, 1, '/images/catalogue/37.webp'),
+  (38, 'Qahwat Kanila', 'Tharawat', 28900, 0, 'cash_pix', 'Gourmand especiado',
+   'Canela, cardamomo e gengibre; Pralinê, frutas cristalizadas e flores brancas; Café, baunilha, fava tonka, benjoim e almíscar',
+   NULL, 'Coffee Cinnamon. A canela e o gengibre abrem a fragrância. O pralinê e as flores brancas dão lugar ao café com baunilha. Pagamento no cartão, Pix ou dinheiro.',
+   TRUE, 1, '/images/catalogue/38.webp')
+ON CONFLICT (id) DO NOTHING;

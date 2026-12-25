@@ -5,7 +5,7 @@
   {% if notice %}<p class="notice" role="alert">{{ notice }}</p>{% endif %}
   {% for line in lines %}
   <div class="cartrow">
-    <div class="cart-thumb">{% if line.p %}<img class="local-cutout" src="{{ line.p.image_path }}" alt="{{ line.p.name }}">{% endif %}</div>
+    <div class="cart-thumb">{% if line.p %}{{ foto(line.p, line.p.name, 'local-cutout', 'eager') }}{% endif %}</div>
     <div class="cart-copy">
       <strong>{{ line.p.title if line.p else 'Produto indisponível' }}</strong>
       {% if line.p %}<p>{{ line.p.price_cents|brl }} por unidade · {{ line.p.label }}</p>{% endif %}

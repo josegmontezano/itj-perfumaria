@@ -29,7 +29,7 @@
             <span class="explore">Ver perfumes {{ icon('arrow') }}</span>
           </div>
           <div class="bottles" aria-hidden="true">
-            {% for item in perfumes %}<img src="{{ item.image_path }}" alt="" decoding="async">{% endfor %}
+            {% for item in perfumes %}{{ foto(item, '', loading='eager') }}{% endfor %}
           </div>
         </a>
         {% endfor %}

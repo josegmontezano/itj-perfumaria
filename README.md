@@ -19,11 +19,23 @@ A busca do cabeçalho consulta o catálogo completo. Os filtros de cada coleçã
 
 ## Funcionamento
 
-- O catálogo consulta os produtos ativos, permite filtrar por marca, família, disponibilidade e promoção e tem busca sem diferenciação de acentos. O lote original contém 33 cadastros e 32 ativos, com Rayhaan Obsidian visível e Terra oculto.
+- O catálogo consulta os produtos ativos, permite filtrar por marca, família, disponibilidade e promoção e tem busca sem diferenciação de acentos. O catálogo inicial contém 38 cadastros e 37 ativos, com Rayhaan Obsidian visível e Terra oculto.
 - A sacola guarda códigos e quantidades em um cookie de sete dias. O servidor recalcula preços, descontos e disponibilidade antes de abrir o WhatsApp. O pedido depende de confirmação e não gera reserva, baixa de estoque ou lançamento financeiro.
 - Para informar estoque a confirmar, deixe a quantidade em branco. Para esgotado, use zero. O painel registra as alterações nas quantidades e no financeiro pelo histórico do PostgreSQL. Se duas pessoas editarem a mesma versão, a segunda deve recarregar os dados.
 - O endereço antigo `/admin.html` leva a `/admin`. As páginas de estoque, financeiro e estatísticas, inclusive o CSV, exigem uma sessão válida. O login usa scrypt, expira em oito horas e limita as tentativas por origem. As requisições que modificam dados precisam vir da própria página em HTTPS.
 - Os links externos das fichas permitem consultar as referências fornecidas para cada fragrância. A disponibilidade das páginas dos fabricantes pode mudar.
+
+## Fragrâncias Tharawat
+
+Os registros 34 a 38 usam os preços, as condições de pagamento e as artes da ITJ. A vitrine enquadra cada frasco em CSS e mantém o arquivo original. A fotografia dos produtos anteriores continua inalterada. A quantidade fica em branco até a loja informar o estoque.
+
+Referências para os nomes e as notas olfativas
+
+- [Eish Bikuli Fakhr](https://www.kosmetic.com.br/tharawat---eish-bikuli-fakhr/p)
+- [Risalat Min Alaliha](https://www.tharawat.com.br/produtos/perfumearabe-risalat-min-alaliha/)
+- [Alkuhul Alnabil](https://www.tharawat.com.br/produtos/perfumearabe-alkuhul-alnabil/)
+- [Fawz Alnaadi](https://www.tharawat.com.br/produtos/fawz-alnaadi-esy7w/)
+- [Qahwat Kanila](https://www.tharawat.com.br/produtos/qahwat-kanila-1jx4v/). A pirâmide segue a ficha da marca, que difere da arte de divulgação da loja.
 
 ## Identidade visual
 

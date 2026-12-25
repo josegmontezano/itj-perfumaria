@@ -123,7 +123,7 @@ def test_pages_and_links(client):
     assert (
         post("/privacidade", escolha="nao", pagina="//outro.invalid").status_code == 400
     )
-    assert con.execute("SELECT count(*) FROM products WHERE active").fetchone()[0] == 32
+    assert con.execute("SELECT count(*) FROM products WHERE active").fetchone()[0] == 37
 
 
 def test_collections(client):
@@ -144,7 +144,7 @@ def test_collections(client):
     assert ids("/promocoes?q=Obsidian") == [2]
     assert ids("/promocoes?q=Sitar") == []
     assert set(ids("/lancamentos?ordem=asc")) == {x[0] for x in newest}
-    assert ids("/lancamentos?promo=1") == [25]
+    assert ids("/lancamentos?promo=1") == [x[0] for x in newest if x in promos]
     assert 'action="/lancamentos"' in get("/lancamentos?ordem=desc").text
 
 
@@ -152,12 +152,12 @@ def test_catalogue_cart_and_checkout(client):
     get, post, _, _ = client
     html = get("/produtos").text
     assert (
-        html.count("<article ") == 32 and 'item-23"' not in html and "Obsidian" in html
+        html.count("<article ") == 37 and 'item-23"' not in html and "Obsidian" in html
     )
     assert "<script" not in html and "48h" in html
     assert get("/produtos?q=Obsidian").text.count("<article ") == 1
     assert "<script>alert" not in get("/produtos?q=<script>alert").text
-    assert len(get("/api/stock").json) == 32
+    assert len(get("/api/stock").json) == 37
     assert "limite" in post("/sacola", id=23, acao="mais").location
     for _i in range(2):
         response = post("/sacola", id=2, acao="mais")
@@ -181,7 +181,7 @@ def test_catalogue_cart_and_checkout(client):
 def test_admin_and_audit(client):
     get, post, login, con = client
     login()
-    assert get("/admin/estoque").text.count('<details class="editor"') == 33
+    assert get("/admin/estoque").text.count('<details class="editor"') == 38
     p = con.execute("SELECT version FROM products WHERE id=3").fetchone()
     form = {
         "id": 3,
@@ -259,3 +259,47 @@ def test_optional_statistics(client):
     assert "text/csv" in csv.content_type and "Visitantes únicos" in csv.text
     post("/privacidade", escolha="nao")
     assert counts() == initial
+
+
+def test_tharawat(client):
+    get, post, login, _ = client
+    expected = {
+        34: ("Eish Bikuli Fakhr", 31200),
+        35: ("Risalat Min Alaliha", 33900),
+        36: ("Alkuhul Alnabil", 30200),
+        37: ("Fawz Alnaadi", 31200),
+        38: ("Qahwat Kanila", 28900),
+    }
+    items = {p["id"]: p for p in get("/api/stock").json if p["brand"] == "Tharawat"}
+    assert items.keys() == expected.keys()
+    for path in (
+        "/produtos?marca=Tharawat",
+        "/lancamentos?marca=Tharawat",
+        "/produtos?q=tharawat",
+    ):
+        html = get(path).text
+        assert html.count("<article ") == 5
+        assert all(f'id="item-{key}"' in html for key in items)
+    assert get("/promocoes?marca=Tharawat").text.count("<article ") == 0
+    for key, (name, price) in expected.items():
+        item = items[key]
+        assert (item["name"], item["price_cents"], item["stock"], item["discount"]) == (
+            name,
+            price,
+            None,
+            0,
+        )
+        assert len(item["notes"].split(";")) == 3
+        assert item["image_path"] == f"/images/catalogue/{key}.webp"
+        assert get(item["image_path"]).data[8:12] == b"WEBP"
+        assert post("/sacola", id=key, acao="mais").status_code == 303
+    for method in ("pix", "cash", "card"):
+        cart = get("/sacola?pagamento=" + method).text
+        assert "1.554,00" in cart
+        assert all(name in cart for name, price in expected.values())
+        revision = re.search('name="revisao" value="([a-f0-9]+)"', cart)[1]
+        target = unquote(post("/pedido", pagamento=method, revisao=revision).location)
+        assert all("Tharawat " + name in target for name, price in expected.values())
+        assert "1.554,00" in target
+    login()
+    assert get("/admin/estoque?q=Tharawat").text.count('<details class="editor"') == 5

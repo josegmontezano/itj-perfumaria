@@ -44,7 +44,30 @@ FILTER_KEYS = ("q", "marca", "familia", "estoque", "promo", "ordem")
 NEWEST_COUNT = 10
 BAG = "__Host-itj_bag"
 METHODS = {"pix": "Pix", "card": "Cartão de crédito", "cash": "Dinheiro"}
-ORDER = [20, 21, 22, 2, 3, 4, 5, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
+ORDER = [
+    20,
+    21,
+    22,
+    2,
+    3,
+    4,
+    5,
+    34,
+    35,
+    36,
+    37,
+    38,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+]
 EXHIBIT = """SELECT id,name,brand,price_cents,discount,discount_scope,family,notes,stock,
    description,source_url,version FROM products WHERE active ORDER BY id"""
 
